@@ -1,6 +1,6 @@
 // Team Hasiru launchpad: keeps the app's own files on the phone so it opens with no signal (standard 03).
 // Raise CACHE when index.html, manifest.json or the icons change, so phones pick up the new files.
-const CACHE = "th-home-1.0.1";
+const CACHE = "th-home-1.1.0";
 const FILES = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {

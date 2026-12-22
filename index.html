@@ -368,6 +368,19 @@ footer.strata p{margin:0 auto;max-width:520px;background:var(--soil-deep);paddin
 .a-bob{animation:bob 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.a-sway,.a-rise,.a-drift,.a-drip,.a-flow,.a-bloom,.a-fill,.a-bob{animation:none}}
 
+
+/* access gate */
+.gate{display:flex;justify-content:center;padding-top:18px}
+.gate-card{width:100%;max-width:440px;background:var(--clay);color:var(--ink);border-radius:26px 26px 26px 8px;padding:22px 20px;box-shadow:var(--shadow)}
+.gate-card h2{font-size:26px;margin-bottom:4px}
+.gate-lead{margin:0 0 16px;color:var(--ink-soft)}
+.gate-f{display:block;margin-bottom:14px}
+.gate-f span{display:block;font-weight:600;font-size:15px;margin-bottom:5px}
+.gate-f input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--clay-2);background:#fff;color:var(--ink)}
+.gate-f input:focus{border-color:var(--leaf);outline:none}
+.gate-f small{display:block;margin-top:5px;font-size:13px;color:var(--ink-soft)}
+.gate-err{min-height:1.2em;margin:0 0 10px;color:var(--bad);font-size:15px}
+.gate-back{display:block;margin:12px auto 0;background:none;border:0;color:var(--ink-soft);text-decoration:underline;font:inherit;font-size:15px;cursor:pointer}
 /* launchpad: coming soon */
 input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .is-soon{opacity:.78}
@@ -422,42 +435,17 @@ button.result{background:none;display:flex}
    phone and opens from it at once (standard 02), and works
    offline through sw.js (standard 03).
    ========================================================= */
-const APP_VERSION = "1.0.1";
+const APP_VERSION = "1.1.0";
 // The backend's web-app link (Deploy > Manage deployments > Web app URL). Empty = use the built-in list below.
 const EXEC_URL = "https://script.google.com/macros/s/AKfycby3NGmu22FSdRp25vVcrEmouOOiVBbW_NFNKXwft_DGA50vro73w60NxX8AP8B1kUbqMQ/exec";
 const CACHE_KEY = "th-menu-v1";
 
-/* Built-in starting list. Same columns as the settings sheet, so the page
-   works before the sheet is ready and when nothing has been cached yet. */
+/* The tiles come from the settings sheet only after the access code (the repository is public).
+   Nothing but the app's name lives in the code. */
 const DEFAULT_DATA = {
   app: { Name: "Team Hasiru", Subtitle: "Hasiru Chikkaballapura · Environmental Outreach, Sadhguru Sannidhi Bengaluru" },
-  menu: [
-    { Name: "Bills Submission Form", Inside: "", Icon: "receipt", Description: "Submit bills with photos", Order: 1, Status: "Live", Show: "Yes" },
-    { Name: "Outreach Vehicles", Inside: "", Icon: "truck", Description: "Trip logs, documents and fuel indent", Order: 2, Status: "Live", Show: "Yes" },
-    { Name: "Hasiru Link Bank", Inside: "", Icon: "link", Description: "Key links and quick forms in one place", Order: 3, Status: "Coming soon", Show: "Yes" },
-    { Name: "Our Projects", Inside: "", Icon: "sprout", Description: "Our three project verticals", Order: 4, Status: "Live", Layout: "cards", Show: "Yes" },
-    { Name: "Garden Department", Inside: "", Icon: "flower", Description: "Our new sister department", Order: 5, Status: "Coming soon", Show: "Yes" },
-    { Name: "Office Desk", Inside: "", Icon: "ledger", Description: "Inventory, trackers and accounts", Order: 6, Status: "Live", Show: "Yes" },
-    { Name: "Other Departments", Inside: "", Icon: "people", Description: "Requests to Vahanam, Programs and others", Order: 7, Status: "Coming soon", Show: "Yes" },
-    { Name: "Reports & Dashboards", Inside: "", Icon: "chart", Description: "Automatic summaries, download as PDF", Order: 8, Status: "Coming soon", Show: "Yes" },
-    { Name: "Requests", Inside: "", Icon: "inbox", Description: "Raise a request; admins review it", Order: 9, Status: "Coming soon", Show: "No" },
-    { Name: "Environmental Action", Inside: "Our Projects", Icon: "tree", Order: 1, Status: "Live", Animation: "school", Show: "Yes", Description: "Hasiru Shaale, Parisara Utsava, Roadside Plantation", Vision: "Greener schools, villages and roads: children, communities and volunteers planting trees and caring for them." },
-    { Name: "Regenerative Agriculture", Inside: "Our Projects", Icon: "wheat", Order: 2, Status: "Live", Animation: "farm", Show: "Yes", Vision: "Farming that rebuilds living soil and gives farmers a better, steadier income." },
-    { Name: "Watershed Initiative", Inside: "Our Projects", Icon: "waves", Order: 3, Status: "Live", Animation: "water", Show: "Yes", Vision: "Holding every drop of rain where it falls: recharging wells, tanks and soil." }
-  ],
-  links: [
-    { Tile: "Bills Submission Form", Title: "Bills Submission Form", Icon: "receipt", Description: "Submit bills with photos", Type: "Form", Link: "https://hasiruchikkaballapura.github.io/bills/", Status: "Live", Show: "Yes", Keywords: "bill reimbursement vendor cash indent receipt", Order: 1 },
-    { Tile: "Outreach Vehicles", Title: "Outreach Vehicles", Icon: "truck", Description: "Trip logs, documents and fuel indent", Type: "Form", Link: "https://hasiruchikkaballapura.github.io/Vehicle_Logs/", Status: "Live", Show: "Yes", Keywords: "vehicle trip log km fuel documents rc insurance pollution indent", Order: 1 },
-    { Tile: "Our Projects", Group: "Environmental Action", Title: "Hasiru Shaale", Icon: "school", Description: "School greening programme", Type: "Web page", Status: "Coming soon", Show: "Yes", Keywords: "school students progress dashboard events book launch", Order: 1 },
-    { Tile: "Our Projects", Group: "Environmental Action", Title: "Parisara Utsava", Icon: "calendar", Description: "Plantation festival", Type: "Sheet", Status: "Coming soon", Show: "Yes", Keywords: "utsava festival community plantation", Order: 2 },
-    { Tile: "Our Projects", Group: "Environmental Action", Title: "Roadside Plantation", Icon: "road", Description: "Trees along our roads", Type: "Sheet", Status: "Coming soon", Show: "Yes", Keywords: "road side avenue", Order: 3 },
-    { Tile: "Office Desk", Title: "Inventory", Icon: "box", Description: "What we have and where it is kept", Type: "Sheet", Status: "Coming soon", Show: "Yes", Keywords: "items store tools location", Order: 1 },
-    { Tile: "Office Desk", Title: "Drive Folder Structure", Icon: "folder", Description: "Where every file belongs", Type: "Drive folder", Status: "Coming soon", Show: "Yes", Order: 2 },
-    { Tile: "Office Desk", Title: "Bill Tracker", Icon: "receipt", Description: "Where every submitted bill stands", Type: "Sheet", Status: "Coming soon", Show: "Yes", Order: 3 },
-    { Tile: "Office Desk", Title: "Advance", Icon: "coins", Description: "Advances given and settled", Type: "Sheet", Status: "Coming soon", Show: "Yes", Order: 4 },
-    { Tile: "Office Desk", Title: "Accounts Book", Icon: "book", Description: "Money in and money out", Type: "Sheet", Status: "Coming soon", Show: "Yes", Order: 5 },
-    { Tile: "Office Desk", Title: "Expenses Tracker", Icon: "wallet", Description: "Spending by project", Type: "Sheet", Status: "Coming soon", Show: "Yes", Order: 6 }
-  ]
+  menu: [],
+  links: []
 };
 
 /* ---------------- Icons ---------------- */
@@ -629,7 +617,7 @@ function renderHome() {
           <button data-action="clear-search" aria-label="Clear search">${icon("close")}</button></div>
         <div class="results" id="results"></div>
       </div></div></header>
-    ${GROUND}<main><div class="tiles">${TILES.map(tileHTML).join("")}</div></main>${footer()}`;
+    ${GROUND}<main>${TILES.length ? `<div class="tiles">${TILES.map(tileHTML).join("")}</div>` : `<p class="empty">${navigator.onLine === false ? "You are offline. Connect to the internet once to load the tiles." : "Loading the tiles…"}</p>`}</main>${footer()}`;
   const q = $("#q"), box = $("#sbox"), res = $("#results");
   q.addEventListener("input", () => {
     const v = q.value; box.classList.toggle("has-text", !!v);
@@ -657,6 +645,7 @@ function projectBody(n) {
     <div class="txt"><h3>Vision</h3><p>${esc(n.vision || n.blurb)}</p></div></div>${links}`;
 }
 function render() {
+  if (!token) { renderGate(); return; }
   const id = decodeURIComponent(location.hash.replace(/^#/, ""));
   const node = NODES[id];
   if (!node || node.kind === "link" || !node.live) renderHome();
@@ -666,37 +655,116 @@ function render() {
   window.scrollTo(0, 0);
 }
 
-/* ---------------- Data: phone copy first, then the sheet ---------------- */
-function readCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) { return null; } }
-function writeCache(d) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {} }
-async function fetchMenu(tries) {
+/* ---------------- Access: details once, then the team's access code ---------------- */
+const TOKEN_KEY = "th-token", ME_KEY = "th-me";
+const mem = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+let token = mem.get(TOKEN_KEY);
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+
+// One call to the backend. Plain-text POST, so the browser sends it without an extra check request.
+// Quiet retry when Google is busy or the line drops (standard 02).
+async function ask(body, tries = 3) {
   for (let i = 0; i < tries; i++) {
     try {
-      const r = await fetch(EXEC_URL + "?action=menu&v=" + APP_VERSION, { cache: "no-store" });
+      const r = await fetch(EXEC_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
       const d = await r.json();
-      if (d && d.ok) return d;
-      if (d && d.busy && i < tries - 1) { await new Promise((ok) => setTimeout(ok, i ? 3000 : 1500)); continue; }
-      return null;
+      if (d && d.code === "BUSY" && i < tries - 1) { await new Promise((ok) => setTimeout(ok, i ? 3000 : 1500)); continue; }
+      return d;
     } catch (e) {
-      if (i < tries - 1) await new Promise((ok) => setTimeout(ok, i ? 3000 : 1500));
+      if (i < tries - 1) { await new Promise((ok) => setTimeout(ok, i ? 3000 : 1500)); continue; }
+      return { ok: false, code: "NET", error: "No internet connection. Please try again when you are online." };
     }
   }
-  return null;
+}
+
+let gateStep = 1, gateMsg = "", regId = newId();
+function renderGate() {
+  const me = mem.get(ME_KEY) || {};
+  const step1 = `
+    <form class="gate-card" id="g1" novalidate>
+      <h2>Welcome</h2>
+      <p class="gate-lead">Enter your details once. This phone will remember you.</p>
+      <label class="gate-f"><span>Your name</span><input id="gName" autocomplete="name" maxlength="60" value="${esc(me.name || "")}"></label>
+      <label class="gate-f"><span>Phone number</span><input id="gPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" value="${esc(me.phone || "")}"></label>
+      <label class="gate-f"><span>Email</span><input id="gEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" value="${esc(me.email || "")}">
+        <small>Please use your organisation email ending with sadhguru.org</small></label>
+      <p class="gate-err" id="gErr" role="alert">${esc(gateMsg)}</p>
+      <button class="btn wide" id="g1Go">Continue</button>
+    </form>`;
+  const step2 = `
+    <form class="gate-card" id="g2" novalidate>
+      <h2>Access code</h2>
+      <p class="gate-lead">Enter the access code given by your team.</p>
+      <label class="gate-f"><span>Access code</span><input id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="20"></label>
+      <p class="gate-err" id="gErr" role="alert">${esc(gateMsg)}</p>
+      <button class="btn wide" id="g2Go">Open ${esc(APP.Name)}</button>
+      <button type="button" class="gate-back" id="gBack">Change my details</button>
+    </form>`;
+  $("#app").innerHTML = `
+    <header class="canopy"><div class="canopy-inner"><div class="brand">${MARK}<div><h1>${esc(APP.Name)}</h1><p>${esc(APP.Subtitle)}</p></div></div></div></header>
+    ${GROUND}<main class="gate">${gateStep === 1 ? step1 : step2}</main>${footer()}`;
+  const f = $("#g1") || $("#g2");
+  f.addEventListener("submit", gateStep === 1 ? submitDetails : submitCode);
+  if ($("#gBack")) $("#gBack").onclick = () => { gateStep = 1; gateMsg = ""; renderGate(); };
+  const first = f.querySelector("input"); if (first && !document.querySelector("#splash")) first.focus();
+}
+function submitDetails(e) {
+  e.preventDefault();
+  const me = { name: $("#gName").value.trim().replace(/\s+/g, " "), phone: $("#gPhone").value.replace(/[^\d+]/g, ""), email: $("#gEmail").value.trim().toLowerCase() };
+  const err = me.name.length < 2 ? "Please enter your name." : !/^\+?\d{10,15}$/.test(me.phone) ? "Please enter a correct phone number (10 digits)." :
+    !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(me.email) ? "Please enter a correct email address." : "";
+  if (err) { $("#gErr").textContent = err; return; }
+  mem.set(ME_KEY, me); gateStep = 2; gateMsg = ""; renderGate();
+}
+async function submitCode(e) {
+  e.preventDefault();
+  const btn = $("#g2Go"); if (btn.disabled) return;
+  const code = $("#gCode").value.trim();
+  if (!code) { $("#gErr").textContent = "Please enter the access code."; return; }
+  btn.disabled = true; btn.textContent = "Checking…";
+  const a = await ask(Object.assign({ action: "register", entryId: regId, code }, mem.get(ME_KEY) || {}));
+  if (!a || !a.ok) {
+    btn.disabled = false; btn.textContent = "Open " + APP.Name;
+    if (a && a.code === "BAD" && /name|phone|email/i.test(a.error || "")) { gateStep = 1; gateMsg = a.error; renderGate(); return; }
+    $("#gErr").textContent = (a && a.error) || "Something went wrong. Please try again.";
+    return;
+  }
+  regId = newId(); token = a.data.token; mem.set(TOKEN_KEY, token);
+  const me = mem.get(ME_KEY) || {};
+  toast("Thank you, " + String(me.name || "").split(" ")[0]);
+  if (a.data.menu) applyMenu(a.data.menu);
+  render(); refresh();
+}
+function signOut(msg) {
+  token = null; mem.del(TOKEN_KEY); mem.del(CACHE_KEY);
+  build(DEFAULT_DATA); gateStep = 1; gateMsg = msg || ""; renderGate();
+}
+
+/* ---------------- Data: phone copy first, then the sheet (standard 02) ---------------- */
+function readCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) { return null; } }
+function writeCache(d) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {} }
+function applyMenu(d) {
+  const before = JSON.stringify(readCache() && readCache().data);
+  const data = { app: d.app, menu: d.menu, links: d.links };
+  writeCache({ data, at: Date.now() }); lastUpdated = Date.now();
+  if (JSON.stringify(data) !== before) { build(data); return true; }
+  return false;
 }
 async function refresh() {
-  if (!EXEC_URL) return;
+  if (!EXEC_URL || !token) return;
   updating = true; setSync();
-  const d = await fetchMenu(3);
+  const a = await ask({ action: "menu", token });
   updating = false;
-  if (d) {
-    const before = JSON.stringify(readCache() && readCache().data);
-    const data = { app: d.app, menu: d.menu, links: d.links };
-    writeCache({ data, at: Date.now() }); lastUpdated = Date.now();
-    if (JSON.stringify(data) !== before) {
+  if (a && a.ok) {
+    if (applyMenu(a.data)) {
       const typing = document.activeElement && document.activeElement.id === "q" && $("#q").value;
-      build(data); if (!typing) render();
+      if (!typing) render();
     }
-  }
+  } else if (a && (a.code === "AUTH" || a.code === "BLOCKED")) { signOut(a.error); return; }
   setSync();
 }
 
@@ -706,20 +774,20 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]"); if (!el) return;
   if (el.dataset.action === "clear-search") { const q = $("#q"); q.value = ""; q.dispatchEvent(new Event("input")); q.focus(); }
 });
-window.addEventListener("hashchange", render);
+window.addEventListener("hashchange", () => { if (token) render(); });
 window.addEventListener("online", refresh);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && token && Date.now() - (lastUpdated || 0) > 120000) refresh(); });
 
 /* ---------------- Start ---------------- */
 (function start() {
   const c = readCache();
-  if (c && c.data) { build(c.data); lastUpdated = c.at; } else build(DEFAULT_DATA);
-  render();
-  refresh();
+  if (token && c && c.data) { build(c.data); lastUpdated = c.at; } else build(DEFAULT_DATA);
+  if (token) { render(); refresh(); } else renderGate();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
   const s = $("#splash");
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const seen = sessionStorage.getItem("th-splash");
-  const hide = () => { s.classList.add("done"); setTimeout(() => s.remove(), 600); try { sessionStorage.setItem("th-splash", "1"); } catch (e) {} };
+  const hide = () => { s.classList.add("done"); setTimeout(() => { s.remove(); const i = document.querySelector(".gate input"); if (i) i.focus(); }, 600); try { sessionStorage.setItem("th-splash", "1"); } catch (e) {} };
   if (seen) { s.remove(); return; }
   const t = setTimeout(hide, reduce ? 900 : 6200);
   s.addEventListener("click", () => { clearTimeout(t); hide(); });

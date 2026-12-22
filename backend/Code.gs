@@ -3,36 +3,134 @@
  * Deployed from GitHub (hasiruchikkaballapura/Team_Hasiru, backend/). Do not edit in the Apps Script editor:
  * the next update from GitHub overwrites it.
  *
- * What it does: reads the settings Google Sheet (tabs Menu, Links, App) and sends the tile list to the page.
+ * What it does: reads the settings Google Sheet (tabs Menu, Links, App) and sends the tile list to the page,
+ * only to a phone that has entered its details and the team's access code (saved in the People tab).
  * Script Properties (Project Settings > Script Properties), set by the owner:
- *   SHEET_ID   the settings sheet's ID (the long part of its link between /d/ and /edit)
+ *   SHEET_ID     the settings sheet's ID (the long part of its link between /d/ and /edit)
+ *   TOKEN_SALT   secret words that sign each phone's pass. Changing it signs every phone out.
+ *   ACCESS_CODE  the code people enter once on each phone. Changing it does not sign anyone out.
+ * To stop one phone: set Allowed = No on its row in the People tab, then run refreshMenu.
  * Functions the owner runs by hand:
  *   setupAll()     once: adds the Menu, Links and App tabs with headers and the starting rows (only into empty tabs)
  *   refreshMenu()  after editing the sheet, to show changes at once (otherwise they show within 5 minutes)
  */
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.1.0';
 const CACHE_SECONDS = 300;
 
 const COLS = {
   Menu: ['Name', 'Inside', 'Icon', 'Description', 'Order', 'Status', 'Layout', 'Vision', 'Animation', 'Show'],
   Links: ['Tile', 'Group', 'Title', 'Icon', 'Description', 'Type', 'Link', 'Status', 'Show', 'Keywords', 'Order'],
-  App: ['Key', 'Value']
+  App: ['Key', 'Value'],
+  People: ['Person ID', 'Registered On', 'Name', 'Phone', 'Email', 'Allowed']
 };
 
 /* ---------------- Web app ---------------- */
-function doGet(e) {
-  const action = (e && e.parameter && e.parameter.action) || 'ping';
+// GET answers only "ping": the tile list is never given without a pass.
+function doGet() { return json_({ ok: true, version: APP_VERSION }); }
+
+// The page sends plain-text JSON: {action:'register', name, phone, email, code, entryId} or {action:'menu', token}.
+function doPost(e) {
+  let out;
   try {
-    if (action === 'menu') return json_(getMenu_());
-    return json_({ ok: true, version: APP_VERSION });
+    const b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (b.action === 'register') out = { ok: true, data: register_(b) };
+    else if (b.action === 'menu') { checkPass_(b.token); out = { ok: true, data: getMenu_() }; }
+    else throw fail_('BAD', 'Unknown request.');
   } catch (err) {
-    const msg = String(err && err.message || err);
-    return json_({ ok: false, busy: /too many|simultaneous|rate|service invoked/i.test(msg), error: 'Could not read the settings sheet.' });
+    if (err.code) out = { ok: false, code: err.code, error: err.message };
+    else { console.error(err && err.stack || err); out = { ok: false, code: 'BUSY', error: 'The app is busy. Please try again.' }; }
   }
+  return json_(out);
 }
 
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+function fail_(code, message) { const e = new Error(message); e.code = code; return e; }
+function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k); }
+
+/* ---------------- People: details and access code, once per phone ---------------- */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function clean_(v, max) {
+  let t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+  if (/^[=+\-@]/.test(t)) t = "'" + t;               // never let a sheet treat it as a formula
+  return t;
+}
+
+function register_(b) {
+  const name = clean_(b.name, 60), email = clean_(b.email, 120).toLowerCase();
+  const phone = String(b.phone || '').replace(/[^\d+]/g, '');
+  const entryId = String(b.entryId || '').replace(/[^\w-]/g, '').slice(0, 40);
+  if (name.length < 2) throw fail_('BAD', 'Please enter your name.');
+  if (!/^\+?\d{10,15}$/.test(phone)) throw fail_('BAD', 'Please enter a correct phone number.');
+  if (!EMAIL_RE.test(email)) throw fail_('BAD', 'Please enter a correct email address.');
+  checkCode_(b.code);
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw fail_('BUSY', 'The app is busy. Please try again.');
+  try {
+    const cache = CacheService.getScriptCache();
+    const before = entryId && cache.get('reg_' + entryId);        // same request sent twice
+    if (before) return { token: before };
+    const sh = peopleSheet_();
+    const ids = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues() : [];
+    let max = 0;
+    ids.forEach(function (r) { max = Math.max(max, Number(String(r[0]).replace(/\D/g, '')) || 0); });
+    const pid = 'P-' + String(max + 1).padStart(4, '0');
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+    const row = { 'Person ID': pid, 'Registered On': new Date(), 'Name': name, 'Phone': "'" + phone, 'Email': email, 'Allowed': 'Yes' };
+    sh.appendRow(head.map(function (h) { return row[h] == null ? '' : row[h]; }));
+    cache.remove('people_' + (prop_('MENU_VERSION') || '1'));
+    const token = pid + '.' + sign_(pid);
+    if (entryId) cache.put('reg_' + entryId, token, 21600);
+    return { token: token, menu: getMenu_() };
+  } finally { lock.releaseLock(); }
+}
+
+function checkCode_(code) {
+  const real = String(prop_('ACCESS_CODE') || '').trim();
+  if (!real) throw fail_('BAD', 'Team Hasiru is not set up yet (no access code).');
+  const cache = CacheService.getScriptCache();
+  const fails = Number(cache.get('code_fails') || 0);
+  if (fails >= 10) throw fail_('CODE', 'Too many wrong codes. Please wait 15 minutes and try again.');
+  if (!String(code || '').trim()) throw fail_('CODE', 'Please enter the access code.');
+  if (String(code).trim() !== real) {
+    cache.put('code_fails', String(fails + 1), 900);
+    throw fail_('CODE', 'That access code is not correct. Please check with your team.');
+  }
+}
+
+// Checks the phone's pass. A person set to Allowed = No is signed out.
+function checkPass_(token) {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2 || parts[1] !== sign_(parts[0])) throw fail_('AUTH', 'Please enter your details and the access code again.');
+  const cache = CacheService.getScriptCache();
+  const key = 'people_' + (prop_('MENU_VERSION') || '1');
+  let people = JSON.parse(cache.get(key) || 'null');
+  if (!people || !(parts[0] in people)) {
+    people = {};
+    const sh = peopleSheet_();
+    if (sh.getLastRow() > 1) {
+      const v = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues();
+      const iId = v[0].indexOf('Person ID'), iOk = v[0].indexOf('Allowed');
+      for (let i = 1; i < v.length; i++) people[String(v[i][iId])] = String(v[i][iOk]).trim().toLowerCase() !== 'no';
+    }
+    try { cache.put(key, JSON.stringify(people), CACHE_SECONDS); } catch (err) { /* too big: read each time */ }
+  }
+  if (!(parts[0] in people)) throw fail_('AUTH', 'Please enter your details and the access code again.');
+  if (!people[parts[0]]) throw fail_('BLOCKED', 'This phone no longer has access. Please contact the office.');
+}
+
+function sign_(value) {
+  const salt = prop_('TOKEN_SALT');
+  if (!salt) throw fail_('BAD', 'Team Hasiru is not set up yet (no TOKEN_SALT).');
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(value, salt)).replace(/=+$/, '');
+}
+
+function peopleSheet_() {
+  const sh = openSheet_().getSheetByName('People');
+  if (!sh) throw fail_('BAD', 'Team Hasiru is not set up yet (run setupAll for the People tab).');
+  return sh;
 }
 
 /* ---------------- Reading the sheet (remembered for 5 minutes, standard 02) ---------------- */
@@ -92,7 +190,7 @@ function refreshMenu() {
   Logger.log('Menu refreshed (version ' + v + '). Phones get it the next time the app opens.');
 }
 
-// Once, in the settings sheet the owner created and shared: adds the three tabs with headers and starting rows.
+// Once (and again after an update that adds a tab), in the settings sheet the owner created and shared: adds the three tabs with headers and starting rows.
 // It never overwrites a tab that already has rows.
 function setupAll() {
   const ss = openSheet_();
@@ -107,17 +205,17 @@ function setupAll() {
     });
     sh.getRange(1, 1, 1, head.length).setFontWeight('bold').setBackground('#dbe8c8');
     sh.setFrozenRows(1);
-    if (sh.getLastRow() < 2) {
+    if (sh.getLastRow() < 2 && STARTER[name]) {
       const rows = STARTER[name].map(function (o) { return head.map(function (h) { return o[h] == null ? '' : o[h]; }); });
       if (rows.length) sh.getRange(2, 1, rows.length, head.length).setValues(rows);
     }
     // Dropdowns for Status and Show.
-    const status = head.indexOf('Status'), show = head.indexOf('Show');
+    const status = head.indexOf('Status'), show = head.indexOf(name === 'People' ? 'Allowed' : 'Show');
     if (status > -1) sh.getRange(2, status + 1, 500, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Live', 'Coming soon'], true).setAllowInvalid(false).build());
     if (show > -1) sh.getRange(2, show + 1, 500, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Yes', 'No'], true).setAllowInvalid(true).build());
   });
   refreshMenu();
-  Logger.log('Setup done: Menu, Links and App tabs are ready.');
+  Logger.log('Setup done: Menu, Links, App and People tabs are ready.');
 }
 
 /* ---------------- Starting rows (used only by setupAll) ---------------- */
