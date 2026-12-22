@@ -1,0 +1,14 @@
+{
+  "name": "Team Hasiru",
+  "short_name": "Team Hasiru",
+  "description": "One place for all our forms, sheets and links.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#24452a",
+  "theme_color": "#24452a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
