@@ -14,7 +14,7 @@
  *   setupAll()     once: adds the Menu, Links and App tabs with headers and the starting rows (only into empty tabs)
  *   refreshMenu()  after editing the sheet, to show changes at once (otherwise they show within 5 minutes)
  */
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 const CACHE_SECONDS = 300;
 
 const COLS = {
@@ -228,15 +228,16 @@ const STARTER = {
     { Name: 'Bills Submission Form', Inside: '', Icon: 'receipt', Description: 'Submit bills with photos', Order: 1, Status: 'Live', Show: 'Yes' },
     { Name: 'Outreach Vehicles', Inside: '', Icon: 'truck', Description: 'Trip logs, documents and fuel indent', Order: 2, Status: 'Live', Show: 'Yes' },
     { Name: 'Hasiru Link Bank', Inside: '', Icon: 'link', Description: 'Key links and quick forms in one place', Order: 3, Status: 'Coming soon', Show: 'Yes' },
-    { Name: 'Our Projects', Inside: '', Icon: 'sprout', Description: 'Our three project verticals', Order: 4, Status: 'Live', Layout: 'cards', Show: 'Yes' },
+    { Name: 'Our Projects', Inside: '', Icon: 'sprout', Description: 'Our four project verticals', Order: 4, Status: 'Live', Layout: 'cards', Show: 'Yes' },
     { Name: 'Garden Department', Inside: '', Icon: 'flower', Description: 'Our new sister department', Order: 5, Status: 'Coming soon', Show: 'Yes' },
     { Name: 'Office Desk', Inside: '', Icon: 'ledger', Description: 'Inventory, trackers and accounts', Order: 6, Status: 'Live', Show: 'Yes' },
     { Name: 'Other Departments', Inside: '', Icon: 'people', Description: 'Requests to Vahanam, Programs and others', Order: 7, Status: 'Coming soon', Show: 'Yes' },
     { Name: 'Reports & Dashboards', Inside: '', Icon: 'chart', Description: 'Automatic summaries, download as PDF', Order: 8, Status: 'Coming soon', Show: 'Yes' },
     { Name: 'Requests', Inside: '', Icon: 'inbox', Description: 'Raise a request; admins review it', Order: 9, Status: 'Coming soon', Show: 'No' },
-    { Name: 'Environmental Action', Inside: 'Our Projects', Icon: 'tree', Order: 1, Status: 'Live', Animation: 'school', Show: 'Yes', Description: 'Hasiru Shaale, Parisara Utsava, Roadside Plantation', Vision: 'Greener schools, villages and roads: children, communities and volunteers planting trees and caring for them.' },
+    { Name: 'Environmental Action', Inside: 'Our Projects', Icon: 'tree', Order: 1, Status: 'Live', Animation: 'school', Show: 'Yes', Description: 'Community plantation: Hasiru Shaale, Parisara Utsava, Roadside Plantation', Vision: 'Greener schools, villages and roads: children, communities and volunteers planting trees and caring for them.' },
     { Name: 'Regenerative Agriculture', Inside: 'Our Projects', Icon: 'wheat', Order: 2, Status: 'Live', Animation: 'farm', Show: 'Yes', Vision: 'Farming that rebuilds living soil and gives farmers a better, steadier income.' },
-    { Name: 'Watershed Initiative', Inside: 'Our Projects', Icon: 'waves', Order: 3, Status: 'Live', Animation: 'water', Show: 'Yes', Vision: 'Holding every drop of rain where it falls: recharging wells, tanks and soil.' }
+    { Name: 'Watershed Initiative', Inside: 'Our Projects', Icon: 'waves', Order: 3, Status: 'Live', Animation: 'water', Show: 'Yes', Vision: 'Holding every drop of rain where it falls: recharging wells, tanks and soil.' },
+    { Name: 'Ornamental Nursery', Inside: 'Our Projects', Icon: 'sprout', Order: 4, Status: 'Live', Animation: 'nursery', Show: 'Yes', Vision: 'Growing healthy saplings and ornamental plants for our plantations, gardens and campus.' }
   ],
   Links: [
     { Tile: 'Bills Submission Form', Title: 'Bills Submission Form', Icon: 'receipt', Description: 'Submit bills with photos', Type: 'Form', Link: 'https://hasiruchikkaballapura.github.io/bills/', Status: 'Live', Show: 'Yes', Keywords: 'bill reimbursement vendor cash indent receipt', Order: 1 },
@@ -244,6 +245,7 @@ const STARTER = {
     { Tile: 'Our Projects', Group: 'Environmental Action', Title: 'Hasiru Shaale', Icon: 'school', Description: 'School greening programme', Type: 'Web page', Status: 'Coming soon', Show: 'Yes', Keywords: 'school students progress dashboard events book launch', Order: 1 },
     { Tile: 'Our Projects', Group: 'Environmental Action', Title: 'Parisara Utsava', Icon: 'calendar', Description: 'Plantation festival', Type: 'Sheet', Status: 'Coming soon', Show: 'Yes', Keywords: 'utsava festival community plantation', Order: 2 },
     { Tile: 'Our Projects', Group: 'Environmental Action', Title: 'Roadside Plantation', Icon: 'road', Description: 'Trees along our roads', Type: 'Sheet', Status: 'Coming soon', Show: 'Yes', Keywords: 'road side avenue', Order: 3 },
+    { Tile: 'Our Projects', Group: 'Watershed Initiative', Title: 'Aquifer Mapping Study', Icon: 'drop', Description: 'Mapping groundwater in our area', Type: 'Sheet', Status: 'Coming soon', Show: 'Yes', Keywords: 'aquifer groundwater borewell water table study map', Order: 1 },
     { Tile: 'Office Desk', Title: 'Inventory', Icon: 'box', Description: 'What we have and where it is kept', Type: 'Sheet', Status: 'Coming soon', Show: 'Yes', Keywords: 'items store tools location', Order: 1 },
     { Tile: 'Office Desk', Title: 'Drive Folder Structure', Icon: 'folder', Description: 'Where every file belongs', Type: 'Drive folder', Status: 'Coming soon', Show: 'Yes', Order: 2 },
     { Tile: 'Office Desk', Title: 'Bill Tracker', Icon: 'receipt', Description: 'Where every submitted bill stands', Type: 'Sheet', Status: 'Coming soon', Show: 'Yes', Order: 3 },

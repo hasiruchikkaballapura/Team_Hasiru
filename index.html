@@ -7,8 +7,8 @@
 <meta name="description" content="Team Hasiru: one place for all our forms, sheets and links.">
 <meta name="theme-color" content="#24452a">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png?v=2" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Team Hasiru">
@@ -435,7 +435,7 @@ button.result{background:none;display:flex}
    phone and opens from it at once (standard 02), and works
    offline through sw.js (standard 03).
    ========================================================= */
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.1.1";
 // The backend's web-app link (Deploy > Manage deployments > Web app URL). Empty = use the built-in list below.
 const EXEC_URL = "https://script.google.com/macros/s/AKfycby3NGmu22FSdRp25vVcrEmouOOiVBbW_NFNKXwft_DGA50vro73w60NxX8AP8B1kUbqMQ/exec";
 const CACHE_KEY = "th-menu-v1";
@@ -573,7 +573,7 @@ function rowHTML(n) {
   return wrap(n, "row", `<span class="bud">${icon(n.icon)}</span><span class="txt"><b>${esc(n.title)}${pill}</b><small>${esc(n.blurb || n.vision)}</small></span><span class="end">${icon(end)}</span>`);
 }
 const GROUND = `<svg class="ground" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H400V10C340 24 300 6 240 14C180 22 130 4 70 16C40 22 18 18 0 12Z" fill="currentColor"/></svg>`;
-const MARK = `<svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 36c8-3 32-3 40 0v8H4z" fill="#6b4a30"/><path d="M24 36V20" stroke="#a9d06e" stroke-width="3.2" stroke-linecap="round"/><path d="M24 26c-8 0-12-5-13-11 8 0 12 5 13 11z" fill="#7fb04f"/><path d="M24 21c1-7 6-11 13-11-1 7-6 11-13 11z" fill="#a9d06e"/></svg>`;
+const MARK = `<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><clipPath id="thmk"><rect width="100" height="100" rx="22"/></clipPath><g clip-path="url(#thmk)"><rect width="100" height="100" fill="#2f5934"/><path d="M0 68 Q26 52 54 62 Q78 52 100 58 V100 H0 Z" fill="#35633a"/><g transform="translate(50 80) scale(0.86) translate(-50 -86)"><path d="M46 86 C47 76 47.5 66 48 58 L52 58 C52.5 66 53 76 54 86 Z" fill="#8a5a3b"/><path d="M49 68 Q42 62 36 60 M51 64 Q57 59 64 57" stroke="#8a5a3b" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="50" cy="38" r="20" fill="#4f8a3e"/><circle cx="33" cy="47" r="13" fill="#4f8a3e"/><circle cx="67" cy="47" r="13" fill="#4f8a3e"/><circle cx="41" cy="30" r="12" fill="#6fa64f"/><circle cx="60" cy="32" r="11" fill="#6fa64f"/><circle cx="45" cy="25" r="5" fill="#a9d06e"/><circle cx="62" cy="29" r="3.5" fill="#a9d06e"/></g><path d="M0 82 Q50 66 100 84 V100 H0 Z" fill="#6fa64f"/><path d="M0 90 Q50 78 100 92 V100 H0 Z" fill="#4f8a3e"/></g></svg>`;
 function footer() {
   return `<footer class="strata"><svg viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34V18C60 6 110 22 170 14C240 4 300 24 400 10V34Z" fill="currentColor"/></svg><p><span id="sync">${esc(syncText())}</span> · v${APP_VERSION}</p></footer>`;
 }
